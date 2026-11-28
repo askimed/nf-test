@@ -64,3 +64,38 @@ or
 ```
 nf-test test my-test.nf.test --plugins path/to/my/nft-plugin.jar
 ```
+
+## Offline Systems
+
+Named plugins, such as `load "nft-fasta@1.0.0"`, are resolved through the [plugin registry](https://github.com/askimed/nf-test-plugins/blob/main/plugins.json). Missing registry files and plugin JARs are downloaded from GitHub. On a cluster without internet access, download the required version on a connected machine and copy the JAR to the cluster instead.
+
+For example, download `nft-fasta` version `1.0.0` on a connected machine:
+
+```bash
+mkdir -p plugins
+curl --fail --location \
+    https://github.com/askimed/nft-fasta/releases/download/v1.0.0/nft-fasta-1.0.0.jar \
+    --output plugins/nft-fasta-1.0.0.jar
+```
+
+Transfer the `plugins` directory with your project. In `nf-test.config`, replace the plugin's `load` entry with `loadFromFile`:
+
+```Groovy
+config {
+    plugins {
+        loadFromFile "plugins/nft-fasta-1.0.0.jar"
+    }
+}
+```
+
+Run nf-test from the project directory. Relative JAR paths are resolved from the current working directory; use an absolute path if you run nf-test from elsewhere.
+
+Alternatively, pass the local JAR on the command line:
+
+```bash
+nf-test test my-test.nf.test --plugins plugins/nft-fasta-1.0.0.jar
+```
+
+Remove named `load` entries from `nf-test.config` when using this alternative. The configuration is still evaluated, so a remaining named plugin can trigger a download even when `--plugins` points to a local JAR. Repeat the download and local loading steps for each required plugin.
+
+This avoids plugin downloads only. Nextflow, the tested tools or containers, and input data must also be available on the offline system.
