@@ -24,7 +24,7 @@ public class Snapshot {
 	}
 
 	public boolean match() throws IOException {
-		return match(test.getName());
+		return match(test.getName(), false);
 	}
 
 	public Snapshot md5() {
@@ -33,19 +33,26 @@ public class Snapshot {
 	}
 
 	public boolean match(String id) throws IOException {
+		return match(id, id != null && id.startsWith("!"));
+	}
 
-		//check if match with this id was already called. --> duplicate snapshots.
-		if (file.getActiveSnapshots().contains(id)) {
+	private boolean match(String id, boolean shared) throws IOException {
+
+		boolean alreadyMatched = file.getActiveSnapshots().contains(id);
+		if (alreadyMatched && (!shared || !file.getSharedSnapshots().contains(id))) {
 			throw new RuntimeException("A snapshot with id '" + id + "' already exists. " +
 					"Snapshot ids have to be unique, and a test can only have one unnamed snapshot.");
 		}
 
 		SnapshotFileItem expected = file.getSnapshot(id);
+		if (expected == null && test.isCIMode()) {
+			throw new RuntimeException("CI mode activated and snapshot with id '" + id + "' not found.");
+		}
+		if (shared) {
+			file.getSharedSnapshots().add(id);
+		}
 		// new snapshot --> create snapshot
 		if (expected == null) {
-			if (test.isCIMode()) {
-				throw new RuntimeException("CI mode activated and snapshot with id '" + id + "' not found.");
-			}
 			log.debug("Snapshot '{}' not found.", id);
 			file.createSnapshot(id, actual);
 			file.save();
@@ -58,8 +65,8 @@ public class Snapshot {
 			log.debug("Snapshots '{}' match.", id);
 			return match;
 		} catch (Exception e) {
-			// test fails and flag set --> update snapshot
-			if (test.isUpdateSnapshot()) {
+			// Only the first match may update the baseline for a shared snapshot.
+			if (test.isUpdateSnapshot() && !alreadyMatched) {
 				log.debug("Snapshots '{}' do not match. Update snapshots flag set.", id);
 				file.updateSnapshot(id, actual);
 				file.save();

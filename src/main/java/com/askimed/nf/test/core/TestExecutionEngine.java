@@ -74,7 +74,7 @@ public class TestExecutionEngine {
 
 	public void setUpdateSnapshot(boolean updateSnapshot) {
 		if (updateSnapshot) {
-			System.out.println("Warning: every snapshot that fails during this test run is re-recorded.");
+			System.out.println("Warning: changed snapshots are re-recorded on their first match during this test run.");
 		}
 		this.updateSnapshot = updateSnapshot;
 	}

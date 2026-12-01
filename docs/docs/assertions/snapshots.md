@@ -38,7 +38,7 @@ The snapshot file should be committed alongside code changes, and reviewed as pa
 
 ## Updating Snapshots
 
-When a snapshot test is failing due to an intentional implementation change, you can use the `--update-snapshot` flag to re-generate snapshots for all failed tests.
+When a snapshot test is failing due to an intentional implementation change, use `--update-snapshot` to re-record changed snapshots on their first match.
 
 ```
 nf-test test tests/main.nf.test --update-snapshot
@@ -98,6 +98,14 @@ The next example creates a snapshot of two files and saves it under "files".
 ```Groovy
 assert snapshot(path("${params.outdir}/file1.txt"), path("${params.outdir}/file2.txt")).match("files")
 ```
+
+To compare outputs from multiple tests in the same test file against one snapshot, pass the same ID with a `!` prefix to each `match` call.
+
+```Groovy
+assert snapshot(path("${params.outdir}/file1.txt")).match("!common_files")
+```
+
+The prefix is part of the stored ID. The first match in a run can create the snapshot or update it with `--update-snapshot`. Every later match must agree with that baseline.
 
 You can also use helper methods to add objects to snapshots. For example, you can use the `list()`method to add all files of a folder to a snapshot:
 

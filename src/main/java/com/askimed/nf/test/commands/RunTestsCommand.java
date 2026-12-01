@@ -69,7 +69,7 @@ public class RunTestsCommand extends AbstractCommand {
 	private String csv = null;
 
 	@Option(names = { "--update-snapshot",
-			"--updateSnapshot" }, description = "Use this flag to re-record every snapshot that fails during this test run.", required = false, showDefaultValue = Visibility.ALWAYS)
+			"--updateSnapshot" }, description = "Re-record changed snapshots on their first match during this test run.", required = false, showDefaultValue = Visibility.ALWAYS)
 	private boolean updateSnapshot = false;
 
 	@Option(names = { "--ci" }, description = "Activates CI mode. Instead of automatically storing a new snapshot as per usual, it will now fail the test.", required = false, showDefaultValue = Visibility.ALWAYS)
