@@ -9,3 +9,7 @@ def mappedValues() {
 def emptyValues() {
     channel.empty()
 }
+
+def fileValues(inputPath) {
+    channel.fromPath(inputPath, checkIfExists: true)
+}

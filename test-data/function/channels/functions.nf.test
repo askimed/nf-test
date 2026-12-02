@@ -30,4 +30,21 @@ nextflow_function {
             assert function.result == []
         }
     }
+
+    test("File channel") {
+        function "fileValues"
+
+        when {
+            function {
+                '''
+                input[0] = projectDir.resolve('test-data/function/channels/functions.nf').toString()
+                '''
+            }
+        }
+
+        then {
+            assert function.success
+            assert function.result == [new File("${projectDir}/test-data/function/channels/functions.nf").absolutePath]
+        }
+    }
 }
