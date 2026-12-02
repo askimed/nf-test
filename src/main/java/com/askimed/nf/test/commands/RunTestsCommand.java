@@ -4,7 +4,9 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Vector;
 import java.util.function.Consumer;
 
@@ -161,6 +163,7 @@ public class RunTestsCommand extends AbstractCommand {
 	@Override
 	public Integer execute() throws Exception {
 
+		List<File> requestedPaths = new ArrayList<>(testPaths);
 		if (smartTesting) {
 			this.ciMode = true;
 			if (this.changedSince == null) {
@@ -253,6 +256,12 @@ public class RunTestsCommand extends AbstractCommand {
 
 				resolver.buildGraph(config.getIgnore(), config.getTriggers());
 				scripts = resolver.findRelatedTestsByFiles(testPaths);
+				if ((onlyChanged || changedSince != null) && !requestedPaths.isEmpty()) {
+					Set<File> related = new HashSet<>(scripts);
+					scripts = resolver.findTestsByFiles(requestedPaths);
+					scripts.removeIf(script -> !related.contains(
+							new File(script.getParentFile(), script.getName().split("@", 2)[0])));
+				}
 				System.out.println("Found " + scripts.size() + " related test(s)");
 				if (scripts.isEmpty()) {
 					System.out.println(AnsiColors.green("Nothing to do."));
