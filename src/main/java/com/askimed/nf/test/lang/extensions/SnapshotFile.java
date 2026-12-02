@@ -143,9 +143,11 @@ public class SnapshotFile {
 	}
 
 	public static JsonGenerator createJsonGenerator() {
-		JsonGenerator jsonGenerator = new JsonGenerator.Options().excludeFieldsByName("mapping")
-				.addConverter(new PathConverter()).build();
-		return jsonGenerator;
+		return createJsonGenerator(new JsonGenerator.Options());
+	}
+
+	static JsonGenerator createJsonGenerator(JsonGenerator.Options options) {
+		return options.excludeFieldsByName("mapping").addConverter(new PathConverter()).build();
 	}
 
 }
