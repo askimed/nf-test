@@ -1,0 +1,33 @@
+nextflow_function {
+    name "Functions returning channels"
+    script "test-data/function/channels/functions.nf"
+
+    test("Value channel") {
+        function "singleValue"
+
+        then {
+            assert function.success
+            assert function.result == [1]
+            assert snapshot(function.result).match()
+        }
+    }
+
+    test("Mapped channel") {
+        function "mappedValues"
+
+        then {
+            assert function.success
+            assert function.result == [2, 4, 6]
+            assert snapshot(function.result).match()
+        }
+    }
+
+    test("Empty channel") {
+        function "emptyValues"
+
+        then {
+            assert function.success
+            assert function.result == []
+        }
+    }
+}
