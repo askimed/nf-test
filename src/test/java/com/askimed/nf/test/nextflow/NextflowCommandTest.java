@@ -33,7 +33,8 @@ public class NextflowCommandTest {
 	@Test
 	public void testCaptureWorkflowOutputWithoutVerbose() throws Exception {
 		Path script = directory.resolve("main.nf");
-		Files.writeString(script, "workflow { log.info 'stdout-marker'; System.err.println('stderr-marker') }");
+		Files.writeString(script, "workflow { println 'stdout-marker'; log.info 'log-marker'; " +
+				"System.err.println('stderr-marker') }");
 		try {
 			for (boolean verbose : List.of(true, false)) {
 				Path stdout = directory.resolve("stdout-" + verbose);
@@ -47,8 +48,16 @@ public class NextflowCommandTest {
 				command.setErr(stderr.toFile());
 
 				assertEquals(0, command.execute());
-				assertTrue(Files.readString(stdout).contains("stdout-marker"));
-				assertTrue(Files.readString(stderr).contains("stderr-marker"));
+				List<String> stdoutLines = Files.readAllLines(stdout);
+				List<String> stderrLines = Files.readAllLines(stderr);
+				assertTrue(stdoutLines.contains("stdout-marker"));
+				assertTrue(stderrLines.contains("stderr-marker"));
+				assertTrue(stdoutLines.contains("log-marker") || stderrLines.contains("log-marker"));
+				if (!verbose) {
+					// Nextflow versions send workflow log messages to different streams.
+					assertEquals(List.of("stdout-marker"),
+							stdoutLines.stream().filter(line -> !line.equals("log-marker")).toList());
+				}
 			}
 		} finally {
 			NextflowCommand.setVerbose(false);

@@ -173,6 +173,12 @@ public class NextflowCommand {
 		writeParamsJson(params, paramsFile);
 
 		List<String> args = new Vector<String>();
+		if (!verbose) {
+			// Suppress Nextflow status output while retaining messages from the workflow log binding.
+			args.add("-quiet");
+			args.add("-debug");
+			args.add("nextflow.Nextflow");
+		}
 		if (log != null) {
 			args.add("-log");
 			args.add(log.getAbsolutePath());
