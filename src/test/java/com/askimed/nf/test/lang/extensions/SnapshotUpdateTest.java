@@ -7,11 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.askimed.nf.test.commands.RunTestsCommand;
+import com.askimed.nf.test.core.ITest;
+import com.askimed.nf.test.core.TestExecutionEngine;
 import com.askimed.nf.test.lang.function.FunctionTest;
 import com.askimed.nf.test.lang.function.FunctionTestSuite;
 
@@ -23,26 +26,52 @@ class SnapshotUpdateTest {
     Path directory;
 
     @Test
-    void selectiveUpdateLeavesOtherSnapshotsUnchanged() throws Exception {
+    void selectiveUpdateLeavesOtherSnapshotsUnchanged() throws Throwable {
         String filename = directory.resolve("tests.nf.test").toString();
-        FunctionTestSuite suite = new FunctionTestSuite();
+        FunctionTestSuite suite = new FunctionTestSuite() {
+            @Override
+            public List<ITest> getTests() {
+                return List.of(new FunctionTest(this) {
+                    @Override
+                    public void execute() throws Exception {
+                        assertTrue(new Snapshot("new version", this).match("versions"));
+                        assertThrows(RuntimeException.class, () -> new Snapshot("different", this).match("data"));
+                        assertThrows(RuntimeException.class, () -> new Snapshot("new", this).match("missing"));
+                    }
+
+                    @Override
+                    public void cleanup() {
+                    }
+                });
+            }
+
+            @Override
+            public void setupTest(ITest test) throws Throwable {
+                test.defineDirectories(directory.toFile());
+            }
+        };
         suite.setFilename(filename);
         SnapshotFile seeded = new SnapshotFile(filename + ".snap");
         seeded.createSnapshot("versions", "old version");
         seeded.createSnapshot("data", "old data");
         seeded.save();
 
-        FunctionTest test = new FunctionTest(suite);
-        test.setUpdateSnapshot(true);
-        test.setUpdateSnapshotName("versions");
-        assertTrue(new Snapshot("new version", test).match("versions"));
-        assertThrows(RuntimeException.class, () -> new Snapshot("different", test).match("data"));
-        assertThrows(RuntimeException.class, () -> new Snapshot("new", test).match("missing"));
+        TestExecutionEngine engine = new TestExecutionEngine();
+        engine.setUpdateSnapshotName("versions");
+        engine.setTestSuites(List.of(suite));
+        assertEquals(0, engine.execute());
 
         SnapshotFile reread = new SnapshotFile(filename + ".snap");
         assertEquals("new version", reread.getSnapshot("versions").getContent());
         assertEquals("old data", reread.getSnapshot("data").getContent());
         assertNull(reread.getSnapshot("missing"));
+    }
+
+    @Test
+    void selectiveUpdateRequiresNonBlankName() {
+        TestExecutionEngine engine = new TestExecutionEngine();
+        assertThrows(IllegalArgumentException.class, () -> engine.setUpdateSnapshotName(null));
+        assertThrows(IllegalArgumentException.class, () -> engine.setUpdateSnapshotName(" "));
     }
 
     @Test

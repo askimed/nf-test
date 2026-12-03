@@ -83,6 +83,9 @@ public class TestExecutionEngine {
 	}
 
 	public void setUpdateSnapshotName(String updateSnapshotName) {
+		if (updateSnapshotName == null || updateSnapshotName.isBlank()) {
+			throw new IllegalArgumentException("A snapshot name is required for a selective update.");
+		}
 		this.updateSnapshot = true;
 		this.updateSnapshotName = updateSnapshotName;
 	}
