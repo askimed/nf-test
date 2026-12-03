@@ -44,6 +44,15 @@ When a snapshot test is failing due to an intentional implementation change, you
 nf-test test tests/main.nf.test --update-snapshot
 ```
 
+To re-record only a snapshot with a particular name, use
+`--update-snapshot-name` with its exact name. This allows the command to
+refresh that snapshot while mismatches or missing snapshots with other
+names still fail.
+
+```bash
+nf-test test tests/main.nf.test --update-snapshot-name versions
+```
+
 ## Cleaning Obsolete Snapshots
 
 :octicons-tag-24: 0.8.0

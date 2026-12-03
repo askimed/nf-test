@@ -46,6 +46,9 @@ public class Snapshot {
 			if (test.isCIMode()) {
 				throw new RuntimeException("CI mode activated and snapshot with id '" + id + "' not found.");
 			}
+			if (test.isUpdateSnapshot() && !test.isUpdateSnapshot(id)) {
+				throw new RuntimeException("Snapshot with id '" + id + "' not found and not selected for update.");
+			}
 			log.debug("Snapshot '{}' not found.", id);
 			file.createSnapshot(id, actual);
 			file.save();
@@ -59,7 +62,7 @@ public class Snapshot {
 			return match;
 		} catch (Exception e) {
 			// test fails and flag set --> update snapshot
-			if (test.isUpdateSnapshot()) {
+			if (test.isUpdateSnapshot(id)) {
 				log.debug("Snapshots '{}' do not match. Update snapshots flag set.", id);
 				file.updateSnapshot(id, actual);
 				file.save();

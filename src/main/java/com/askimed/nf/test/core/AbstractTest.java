@@ -62,6 +62,8 @@ public abstract class AbstractTest implements ITest {
 
 	private boolean updateSnapshot = false;
 
+	private String updateSnapshotName;
+
 	private boolean ciMode = false;
 
 	private boolean debug = false;
@@ -249,6 +251,16 @@ public abstract class AbstractTest implements ITest {
 
 	public boolean isUpdateSnapshot() {
 		return updateSnapshot;
+	}
+
+	@Override
+	public void setUpdateSnapshotName(String updateSnapshotName) {
+		this.updateSnapshotName = updateSnapshotName;
+	}
+
+	@Override
+	public boolean isUpdateSnapshot(String id) {
+		return updateSnapshot && (updateSnapshotName == null || updateSnapshotName.equals(id));
 	}
 
 	@Override

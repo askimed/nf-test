@@ -72,6 +72,9 @@ public class RunTestsCommand extends AbstractCommand {
 			"--updateSnapshot" }, description = "Use this flag to re-record every snapshot that fails during this test run.", required = false, showDefaultValue = Visibility.ALWAYS)
 	private boolean updateSnapshot = false;
 
+	@Option(names = { "--update-snapshot-name" }, description = "Re-record only a failed snapshot with this exact name.")
+	private String updateSnapshotName;
+
 	@Option(names = { "--ci" }, description = "Activates CI mode. Instead of automatically storing a new snapshot as per usual, it will now fail the test.", required = false, showDefaultValue = Visibility.ALWAYS)
 	private boolean ciMode = false;
 
@@ -309,7 +312,11 @@ public class RunTestsCommand extends AbstractCommand {
 			engine.setListener(listener);
 			engine.setTestSuites(testSuits);
 			engine.setDebug(debug);
-			engine.setUpdateSnapshot(updateSnapshot);
+			if (updateSnapshotName == null) {
+				engine.setUpdateSnapshot(updateSnapshot);
+			} else {
+				engine.setUpdateSnapshotName(updateSnapshotName);
+			}
 			engine.setCleanSnapshot(cleanSnapshot);
 			engine.setCIMode(ciMode);
 			engine.addProfile(profile);

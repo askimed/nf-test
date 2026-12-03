@@ -36,6 +36,13 @@ public interface ITest extends ITaggable {
 
 	public boolean isUpdateSnapshot();
 
+	public default void setUpdateSnapshotName(String updateSnapshotName) {
+	}
+
+	public default boolean isUpdateSnapshot(String id) {
+		return isUpdateSnapshot();
+	}
+
 	public void setCIMode(boolean ciMode);
 
 	public boolean isCIMode();
