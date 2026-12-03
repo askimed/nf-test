@@ -21,8 +21,15 @@ workflow {
     <% } else { %>
     def functionResult = ${function}.invoke_a(input.toArray())
     <% } %>
-    if (functionResult != null) {
-        new File("\${params.nf_test_output}/function.json").text = jsonOutput.toJson(functionResult)
+    def functionOutput = new File("\${params.nf_test_output}/function.json")
+    if (nextflow.extension.CH.isChannel(functionResult)) {
+        def values = []
+        functionResult.subscribe(
+            onNext: { value -> values.add(value) },
+            onComplete: { functionOutput.text = jsonOutput.toJson(values) }
+        )
+    } else if (functionResult != null) {
+        functionOutput.text = jsonOutput.toJson(functionResult)
     }
 
     workflow.onComplete = {

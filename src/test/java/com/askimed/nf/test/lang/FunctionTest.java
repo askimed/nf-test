@@ -38,6 +38,15 @@ public class FunctionTest {
 	}
 
 	@Test
+	public void testChannelResult() throws Exception {
+
+		App app = new App();
+		int exitCode = app.run(new String[] { "test", "test-data/function/default/channel.nf.test" });
+		assertEquals(0, exitCode);
+
+	}
+
+	@Test
 	public void testScriptWithSnapshot() throws Exception {
 
 		App app = new App();

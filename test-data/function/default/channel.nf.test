@@ -1,0 +1,34 @@
+nextflow_function {
+
+  name "Test channel return value"
+  script "test-data/function/default/channel.nf"
+  function "return_channel"
+
+  test("Collects emitted values in order") {
+    when {
+      function {
+        """
+        input[0] = [1, 2, 3]
+        """
+      }
+    }
+    then {
+      assert function.success
+      assert function.result == [1, 2, 3]
+    }
+  }
+
+  test("Returns an empty list for an empty channel") {
+    when {
+      function {
+        """
+        input[0] = []
+        """
+      }
+    }
+    then {
+      assert function.success
+      assert function.result == []
+    }
+  }
+}
