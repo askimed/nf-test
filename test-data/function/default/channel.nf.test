@@ -18,6 +18,21 @@ nextflow_function {
     }
   }
 
+  test("Serializes a path emitted by a value channel") {
+    when {
+      function {
+        """
+        input[0] = 'example.txt'
+        """
+      }
+    }
+    then {
+      assert function.success
+      assert function.result.size() == 1
+      assert function.result[0].endsWith('/example.txt')
+    }
+  }
+
   test("Returns an empty list for an empty channel") {
     when {
       function {

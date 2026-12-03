@@ -1,3 +1,6 @@
 def return_channel(items) {
-    return channel.fromList(items)
+    if (items instanceof String) {
+        return Channel.value(file(items))
+    }
+    return Channel.fromList(items)
 }
