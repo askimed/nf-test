@@ -5,9 +5,12 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Vector;
+import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
 public class GzipUtil {
@@ -66,6 +69,22 @@ public class GzipUtil {
 			gzip.close();
 		}
 
+	}
+
+	public static List<String> grepLines(Path path, String regex) throws IOException {
+		Pattern pattern = Pattern.compile(regex);
+		List<String> matches = new ArrayList<>();
+		try (var input = Files.newInputStream(path);
+				var gzip = new GZIPInputStream(input);
+				var reader = new BufferedReader(new InputStreamReader(gzip))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				if (pattern.matcher(line).find()) {
+					matches.add(line);
+				}
+			}
+		}
+		return matches;
 	}
 
 	public static String readText(Path path) throws FileNotFoundException, IOException {

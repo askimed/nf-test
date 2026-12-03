@@ -35,6 +35,10 @@ public class PathExtension {
 		return GzipUtil.readLines(self, start, end);
 	}
 
+	public static List<String> grepLinesGzip(Path self, String regex) throws IOException {
+		return GzipUtil.grepLines(self, regex);
+	}
+
 	public static List<String> getLinesGzip(Path self) throws FileNotFoundException, IOException {
 		return GzipUtil.readLines(self);
 	}

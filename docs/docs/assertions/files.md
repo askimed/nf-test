@@ -56,13 +56,14 @@ assert lines.equals("MY_HEADER")
 ```
 
 ### Grep lines
-nf-test also provides the possibility to grep only specific lines with the advantage that only a subset of lines need to be read (especially helpful for larger files).
+Use line numbers to select specific lines, or pass a regular expression to find matching text. The regular expression form returns each matching line in full, in file order, and returns an empty list when nothing matches.
 
 ```Groovy
 def lines = path(process.out.gzip.get(0)).grepLinesGzip(0,5)
 assert lines.size() == 6
 def lines = path(process.out.gzip.get(0)).grepLineGzip(0)
 assert lines.equals("MY_HEADER")
+def matches = path(process.out.gzip.get(0)).grepLinesGzip('sample_[0-9]+')
 ```
 
 
