@@ -1,5 +1,6 @@
 package com.askimed.nf.test.lang.extensions;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
@@ -13,6 +14,20 @@ import groovy.json.JsonGenerator;
 import groovy.json.JsonOutput;
 
 public class SnapshotFileItem {
+
+	private static JsonGenerator createComparisonGenerator() {
+		return SnapshotFile.createJsonGenerator(new JsonGenerator.Options().addConverter(new JsonGenerator.Converter() {
+				@Override
+				public boolean handles(Class<?> type) {
+					return Number.class.isAssignableFrom(type);
+				}
+
+				@Override
+				public Object convert(Object value, String key) {
+					return new BigDecimal(value.toString()).stripTrailingZeros();
+				}
+		}));
+	}
 
 	private Object content;
 
@@ -62,6 +77,11 @@ public class SnapshotFileItem {
 		// filenames)
 
 		if (toString().equals(snapshotItem.toString())) {
+			return true;
+		}
+
+		JsonGenerator comparisonGenerator = createComparisonGenerator();
+		if (comparisonGenerator.toJson(content).equals(comparisonGenerator.toJson(snapshotItem.content))) {
 			return true;
 		}
 		
