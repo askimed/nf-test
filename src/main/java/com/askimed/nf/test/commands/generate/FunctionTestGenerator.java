@@ -10,11 +10,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.codehaus.groovy.ast.ASTNode;
 import org.codehaus.groovy.ast.ClassNode;
 import org.codehaus.groovy.ast.MethodNode;
-import org.codehaus.groovy.ast.builder.AstBuilder;
-import org.codehaus.groovy.control.CompilePhase;
+import org.codehaus.groovy.control.SourceUnit;
 
 import com.askimed.nf.test.nextflow.NextflowScript;
 import com.askimed.nf.test.util.AnsiColors;
@@ -76,10 +74,13 @@ public class FunctionTestGenerator implements ITestGenerator {
 
 	private List<String> getLibraryFunctions(File source) throws IOException {
 		Set<String> functions = new LinkedHashSet<>();
-		List<ASTNode> nodes = new AstBuilder().buildFromString(CompilePhase.CONVERSION, false,
-				FileUtil.readFileAsString(source));
-		for (ASTNode node : nodes) {
-			if (!(node instanceof ClassNode type) || type.isScript()) {
+		SourceUnit unit = SourceUnit.create(source.getPath(), FileUtil.readFileAsString(source));
+		unit.parse();
+		unit.completePhase();
+		unit.nextPhase();
+		unit.convert();
+		for (ClassNode type : unit.getAST().getClasses()) {
+			if (type.isScript()) {
 				continue;
 			}
 			for (MethodNode method : type.getMethods()) {

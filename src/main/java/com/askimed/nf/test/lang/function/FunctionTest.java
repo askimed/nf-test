@@ -180,6 +180,9 @@ public class FunctionTest extends AbstractTest {
 		}
 
 		String name = function != null ? function : parent.getFunction();
+		if (script == null && (name.indexOf('.') < 1 || name.endsWith("."))) {
+			throw new IllegalArgumentException("A library function must use a qualified name (Class.method)");
+		}
 		String include = name;
 		// if function is a static method: include class.
 		if (name.contains(".")) {
