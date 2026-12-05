@@ -14,12 +14,18 @@ import com.askimed.nf.test.util.AnsiColors;
 import com.askimed.nf.test.util.FileUtil;
 
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ScopeType;
 
 @Command(name = "generate")
 public class GenerateTestsCommand implements Callable<Integer> {
 
 	public static final String TEST_DIRECTORY = "tests";
+
+	@Option(names = "--output-dir", scope = ScopeType.INHERIT,
+			description = "Write generated test files directly to this directory")
+	private File outputDir;
 
 	@Command(name = "process")
 	public Integer process(@Parameters(description = "source files") List<File> scripts) {
@@ -88,8 +94,9 @@ public class GenerateTestsCommand implements Callable<Integer> {
 					return 1;
 				}
 
-				String targetPath = FileUtil.path(config.getTestsDir(), script.getPath() + ".test");
-				File target = new File(targetPath);
+				File target = outputDir == null
+						? new File(FileUtil.path(config.getTestsDir(), script.getPath() + ".test"))
+						: new File(outputDir, script.getName() + ".test");
 
 				System.out.println();
 				count += generator.generate(script, target);
