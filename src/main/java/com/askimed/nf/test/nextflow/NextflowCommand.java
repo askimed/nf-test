@@ -174,7 +174,10 @@ public class NextflowCommand {
 
 		List<String> args = new Vector<String>();
 		if (!verbose) {
+			// Suppress Nextflow status output while retaining messages from the workflow log binding.
 			args.add("-quiet");
+			args.add("-debug");
+			args.add("nextflow.Nextflow");
 		}
 		if (log != null) {
 			args.add("-log");
