@@ -33,6 +33,9 @@ public class Snapshot {
 	}
 
 	public boolean match(String id) throws IOException {
+		if ("mapping".equals(id)) {
+			throw new IllegalArgumentException("Snapshot name 'mapping' is reserved. Choose a different name.");
+		}
 
 		//check if match with this id was already called. --> duplicate snapshots.
 		if (file.getActiveSnapshots().contains(id)) {
