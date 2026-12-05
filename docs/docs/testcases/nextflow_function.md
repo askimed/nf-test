@@ -109,6 +109,31 @@ assert function.result == 27
 assert function.stdout.contains("Hello World") == 3
 ```
 
+### Functions that return channels
+
+Function tests save their return values as JSON. A Nextflow channel or a
+dataflow value returned by an operator such as `toList()` needs to be
+resolved by the workflow before its contents can be asserted.
+Wrap the function in a named workflow that emits its result:
+
+```groovy
+def sample_values() {
+    return channel.of(1, 2, 3).toList()
+}
+
+workflow CHECK_VALUES {
+    main:
+    values = sample_values()
+
+    emit:
+    values
+}
+```
+
+In a [workflow test](nextflow_workflow.md), check `workflow.success` and
+`workflow.out.values == [[1, 2, 3]]`. The result contains one channel
+emission, which is the list produced by `toList()`.
+
 ## Example
 
 ### Nextflow script
