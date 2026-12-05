@@ -133,7 +133,7 @@ public class SnapshotFile {
 		File file = new File(filename);
 		FileWriter writer;
 		writer = new FileWriter(file);
-		writer.append(prettyJson);
+		writer.append(prettyJson).append('\n');
 		writer.close();
 		log.debug("Wrote snapshots to file '{}'", filename);
 	}
