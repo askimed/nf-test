@@ -25,7 +25,8 @@ Snapshotting the whole `process.out` or `workflow.out` object can therefore
 include the same channel twice. To check one channel, snapshot it by name
 as above. To retain all named channels once, use
 [`sanitizeOutput()`](https://nf-co.re/nft-utils#sanitizeoutput---sanitize-process-output-to-create-clean-snapshots)
-from the `nft-utils` plugin before taking the snapshot:
+from the external `nft-utils` plugin before taking the snapshot. Enable the plugin
+in your nf-test configuration first:
 
 ```Groovy
 assert snapshot(sanitizeOutput(process.out)).match()
