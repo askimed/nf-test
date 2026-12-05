@@ -110,7 +110,9 @@ public class TestSuiteBuilder {
 		// a parameter with the same name as the source file is seen as a class.
 		try (Reader source = Files.newBufferedReader(script.toPath(),
 				Charset.forName(compilerConfiguration.getSourceEncoding()))) {
-			object = shell.evaluate(source, "NfTestScript_" + script.getName());
+			File sourceName = new File(script.getAbsoluteFile().getParentFile(),
+					"NfTestScript_" + script.getName());
+			object = shell.evaluate(source, sourceName.getPath());
 		}
 
 		if (!(object instanceof ITestSuite)) {

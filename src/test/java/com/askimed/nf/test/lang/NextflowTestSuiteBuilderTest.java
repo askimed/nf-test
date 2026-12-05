@@ -31,7 +31,9 @@ public class NextflowTestSuiteBuilderTest {
 				}
 				""");
 
-		assertEquals(1, TestSuiteBuilder.parse(file.toFile()).getTests().size());
+		var suite = TestSuiteBuilder.parse(file.toFile());
+		assertEquals(1, suite.getTests().size());
+		assertEquals(file.toAbsolutePath().toString(), suite.getFilename());
 	}
 
 	@Test
