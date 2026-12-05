@@ -2,6 +2,15 @@
 
 The setup method allows you to specify processes or workflows that need to be executed before the primary `when` block. It serves as a mechanism to prepare the required input data or set up essential steps prior to the primary processing block.
 
+!!! note
+
+    The `run()` helper for executing a process or workflow in setup is
+    supported by `nextflow_process` and `nextflow_workflow` tests.
+    A `nextflow_pipeline` test can have a per-test `setup` block for Groovy
+    preparation, but that block cannot use this helper. To prepare inputs
+    by running another process or workflow, expose the pipeline logic as a
+    named workflow and test that workflow with `nextflow_workflow`.
+
 ## Syntax
 
 The setup method is typically used within the context of a test case. The basic syntax for the setup method is as follows:
