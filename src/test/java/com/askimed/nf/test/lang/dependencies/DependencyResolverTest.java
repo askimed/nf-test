@@ -1,6 +1,7 @@
 package com.askimed.nf.test.lang.dependencies;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.*;
 import java.net.HttpURLConnection;
@@ -16,6 +17,23 @@ import java.util.zip.ZipInputStream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DependencyResolverTest {
+
+    @Test
+    void readsSingleAndDoubleQuotedScriptDependencies(@TempDir Path directory) throws IOException {
+        Path tests = Files.createDirectory(directory.resolve("tests"));
+        Path relative = Files.createFile(directory.resolve("module one.nf"));
+        Path absolute = Files.createFile(directory.resolve("module-two.nf"));
+        Path test = tests.resolve("main.nf.test");
+        Files.writeString(test, "nextflow_process {\n"
+                + "    script '../module one.nf'\n"
+                + "    script \"module-two.nf\"\n"
+                + "}\n");
+
+        TestFile testFile = new TestFile(directory.toFile(), test.toFile());
+        testFile.parseDependencies();
+
+        assertEquals(Set.of(relative.normalize().toString(), absolute.normalize().toString()), testFile.getDependencies());
+    }
 
     public File getNfGwas() throws IOException {
         String url = "https://github.com/genepi/nf-gwas/archive/refs/tags/v1.0.7.zip";
