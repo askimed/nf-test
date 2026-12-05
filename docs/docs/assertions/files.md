@@ -1,8 +1,9 @@
 # Files
 
-In an nf-test assertion, `file(filename)` returns a `java.io.File` and
+In the nf-test script, `file(filename)` returns a `java.io.File` and
 `path(filename)` returns a `java.nio.file.Path`. Use `path(filename).fileName`
-to get the last path component, or `file(filename).name` to get it as a string.
+to get the last path component as a `Path`. For a string comparison, use
+`path(filename).fileName.toString()` or `file(filename).name`.
 
 Inside a Nextflow code block, such as the script in `when { process { ... } }`,
 Nextflow provides its own `file()` function. Its arguments and path extensions
