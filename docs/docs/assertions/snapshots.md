@@ -93,6 +93,9 @@ By default the snapshot has the same name as the test. You can also store a snap
 assert snapshot(workflow).match("workflow")
 ```
 
+The name `mapping` is reserved. Use a different snapshot name, such as `mapping_output`.
+When calling `match()` without a name, use a test case name other than `mapping`.
+
 The next example creates a snapshot of two files and saves it under "files".
 
 ```Groovy
