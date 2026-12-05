@@ -17,7 +17,8 @@ workflow {
     //----
 
     <% if (script == null) { %>
-    def functionResult = ${function.tokenize('.')[0]}.invokeMethod("${function.tokenize('.')[1]}", input.toArray())
+    <% int separator = function.lastIndexOf('.') %>
+    def functionResult = ${function.substring(0, separator)}.invokeMethod("${function.substring(separator + 1)}", input.toArray())
     <% } else { %>
     def functionResult = ${function}.invoke_a(input.toArray())
     <% } %>

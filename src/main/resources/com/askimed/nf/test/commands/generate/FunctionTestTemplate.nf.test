@@ -2,7 +2,7 @@
 nextflow_function {
 
     name "Test Functions"
-    script "${script}"
+    <% if (script != null) { %>script "${script}"<% } %>
 
 	<% for (function in functions) { %>
 
