@@ -63,9 +63,12 @@ public class SnapshotFileItem {
 		// Preserve the snapshot serialization of paths and custom objects.
 		String actualJson = toString();
 		String expectedJson = snapshotItem.toString();
+		if (actualJson.equals(expectedJson)) {
+			return true;
+		}
+
 		JsonSlurper parser = new JsonSlurper();
-		if (actualJson.equals(expectedJson)
-				|| Objects.equals(parser.parseText(actualJson), parser.parseText(expectedJson))) {
+		if (Objects.equals(parser.parseText(actualJson), parser.parseText(expectedJson))) {
 			return true;
 		}
 		
