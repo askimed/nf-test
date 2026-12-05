@@ -31,6 +31,10 @@ public interface ITestSuite extends ITaggable {
 	public boolean hasFailedTests();
 	
 	public SnapshotFile getSnapshot();
+
+	default String getSnapshotDir() {
+		return null;
+	}
 	
 	public boolean hasSnapshotLoaded();
 	

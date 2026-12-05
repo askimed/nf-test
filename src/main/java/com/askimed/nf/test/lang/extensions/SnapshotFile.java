@@ -3,6 +3,8 @@ package com.askimed.nf.test.lang.extensions;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -131,6 +133,10 @@ public class SnapshotFile {
 		String json = jsonGenerator.toJson(snapshots);
 		String prettyJson = JsonOutput.prettyPrint(json);
 		File file = new File(filename);
+		Path directory = file.toPath().getParent();
+		if (directory != null) {
+			Files.createDirectories(directory);
+		}
 		FileWriter writer;
 		writer = new FileWriter(file);
 		writer.append(prettyJson);
@@ -139,7 +145,15 @@ public class SnapshotFile {
 	}
 
 	protected static String createFilename(ITestSuite suite) {
-		return suite.getFilename() + EXTENSION;
+		return resolvePath(Path.of(suite.getFilename()), suite.getSnapshotDir()).toString();
+	}
+
+	public static Path resolvePath(Path testFile, String snapshotDir) {
+		String filename = testFile.getFileName() + EXTENSION;
+		if (snapshotDir == null) {
+			return testFile.resolveSibling(filename);
+		}
+		return testFile.resolveSibling(Path.of(snapshotDir).resolve(filename));
 	}
 
 	public static JsonGenerator createJsonGenerator() {

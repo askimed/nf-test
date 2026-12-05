@@ -179,6 +179,10 @@ public class DependencyResolver {
     }
 
     public void buildGraph(List<String> ignoreGlobs, List<String> triggerPatterns) throws Exception {
+        buildGraph(ignoreGlobs, triggerPatterns, null);
+    }
+
+    public void buildGraph(List<String> ignoreGlobs, List<String> triggerPatterns, String snapshotDir) throws Exception {
 
         for (String glob: triggerPatterns) {
             this.triggerPatterns.add(pathMatcher("glob:" + baseDir.getAbsolutePath() + "/" + glob));
@@ -218,7 +222,7 @@ public class DependencyResolver {
 
                 IMetaFile file = null;
                 if (TestFile.accepts(path)) {
-                    file = new TestFile(baseDir, path.toFile());
+                    file = new TestFile(baseDir, path.toFile(), snapshotDir);
                 } else if (NextflowScript.accepts(path)) {
                     file = new NextflowScript(path.toFile());
                 } else if (SnapshotFile.accepts(path)) {

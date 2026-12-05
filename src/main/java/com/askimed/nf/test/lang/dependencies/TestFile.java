@@ -19,13 +19,20 @@ public class TestFile implements  IMetaFile {
 
     private File file;
 
+    private final String snapshotDir;
+
     private Set<String> dependencies = new HashSet<String>();
 
     private TargetType target = TargetType.UNDEFINED;
 
     public TestFile(File baseDir, File file) {
+        this(baseDir, file, null);
+    }
+
+    public TestFile(File baseDir, File file, String snapshotDir) {
         this.baseDir = baseDir;
         this.file = file;
+        this.snapshotDir = snapshotDir;
     }
 
     public void parseDependencies() throws IOException {
@@ -74,7 +81,8 @@ public class TestFile implements  IMetaFile {
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(script);
 
-        File snapshot = new File(file.getAbsolutePath() + ".snap");
+        File snapshot = com.askimed.nf.test.lang.extensions.SnapshotFile
+                .resolvePath(file.toPath().toAbsolutePath(), snapshotDir).toFile();
         if (snapshot.exists()){
             dependencies.add(snapshot.getAbsolutePath());
         }
