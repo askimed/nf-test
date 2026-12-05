@@ -341,7 +341,7 @@ public class NextflowCommand {
 
 
 
-	private Map<String, Object> mergeParamsFile(List<String> extraOptions) throws IOException {
+	Map<String, Object> mergeParamsFile(List<String> extraOptions) throws IOException {
 		File suppliedFile = null;
 		for (int i = 0; i < extraOptions.size(); i++) {
 			String option = extraOptions.get(i);
