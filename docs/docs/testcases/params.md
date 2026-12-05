@@ -62,3 +62,13 @@ when {
     }
 }
 ```
+
+
+## Loading parameters from a file
+
+Use `-params-file` in the Nextflow options to load a JSON or YAML parameter
+mapping alongside a Nextflow config. Test `params` override keys in that file.
+nf-test passes the merged mapping to Nextflow through a single parameter file.
+
+Relative parameter file paths resolve from Nextflow's launch directory.
+Use an absolute path when the file is outside that directory.
