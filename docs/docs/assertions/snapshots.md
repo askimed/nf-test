@@ -20,6 +20,17 @@ You can also create a snapshot of all output channels of a process:
 assert snapshot(process.out).match()
 ```
 
+Nextflow exposes a named output both by its position and by its name.
+Snapshotting the whole `process.out` or `workflow.out` object can therefore
+include the same channel twice. To check one channel, snapshot it by name
+as above. To retain all named channels once, use
+[`sanitizeOutput()`](https://nf-co.re/nft-utils#sanitizeoutput---sanitize-process-output-to-create-clean-snapshots)
+from the `nft-utils` plugin before taking the snapshot:
+
+```Groovy
+assert snapshot(sanitizeOutput(process.out)).match()
+```
+
 Or a specific check on a file:
 
 ```Groovy
