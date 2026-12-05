@@ -1,7 +1,9 @@
 package com.askimed.nf.test.commands;
 
 import java.io.File;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
 
 import com.askimed.nf.test.commands.generate.FunctionTestGenerator;
@@ -86,6 +88,21 @@ public class GenerateTestsCommand implements Callable<Integer> {
 			if (scripts.isEmpty()) {
 				System.out.println(AnsiColors.red("Error: No script files provided."));
 				return 1;
+			}
+
+			if (outputDir != null) {
+				if (outputDir.getPath().isEmpty() || (outputDir.exists() && !outputDir.isDirectory())) {
+					System.out.println(AnsiColors.red("Error: --output-dir must name a directory."));
+					return 1;
+				}
+				Set<String> names = new HashSet<>();
+				for (File script : scripts) {
+					if (!names.add(script.getName())) {
+						System.out.println(AnsiColors.red("Error: Multiple input scripts named '" + script.getName()
+								+ "'. Run generate with a different --output-dir for each."));
+						return 1;
+					}
+				}
 			}
 
 			for (File script : scripts) {
