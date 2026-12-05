@@ -93,6 +93,14 @@ By default the snapshot has the same name as the test. You can also store a snap
 assert snapshot(workflow).match("workflow")
 ```
 
+Use `matchScoped` if different tests in a file need to reuse the same snapshot ID. Each snapshot is stored under the pair of its test name and its ID.
+
+```Groovy
+assert snapshot(process.out.reads).matchScoped("reads")
+```
+
+Existing snapshots recorded with `match("reads")` keep their original keys. Switching that assertion to `matchScoped` creates a new reference snapshot on the next local test run. The original key stays in the snapshot file until you remove it or run `--clean-snapshot` with the complete, passing test suite.
+
 The next example creates a snapshot of two files and saves it under "files".
 
 ```Groovy

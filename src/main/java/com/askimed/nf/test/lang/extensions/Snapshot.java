@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 
+import groovy.json.JsonOutput;
+
 public class Snapshot {
 
 	private Object actual;
@@ -25,6 +27,14 @@ public class Snapshot {
 
 	public boolean match() throws IOException {
 		return match(test.getName());
+	}
+
+	/** Match a named snapshot scoped to the current test name. */
+	public boolean matchScoped(String id) throws IOException {
+		if (id == null || id.isBlank()) {
+			throw new IllegalArgumentException("Scoped snapshot ID must not be blank");
+		}
+		return match(JsonOutput.toJson(new String[] { test.getName(), id }));
 	}
 
 	public Snapshot md5() {
