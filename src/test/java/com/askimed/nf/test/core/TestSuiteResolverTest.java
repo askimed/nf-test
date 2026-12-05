@@ -11,6 +11,16 @@ import org.junit.jupiter.api.Test;
 public class TestSuiteResolverTest {
 
 	@Test
+	public void testLaunchersAreUniqueAcrossSuiteInstances() throws Throwable {
+		File script = new File("test-data/suite1.nf.test");
+		AbstractTest first = (AbstractTest) TestSuiteBuilder.parse(script).getTests().get(0);
+		AbstractTest second = (AbstractTest) TestSuiteBuilder.parse(script).getTests().get(0);
+
+		Assertions.assertEquals(first.getHash(), second.getHash());
+		Assertions.assertNotEquals(first.mockFile.getAbsolutePath(), second.mockFile.getAbsolutePath());
+	}
+
+	@Test
 	public void executeAllTests() throws Throwable {
 
 		TagQuery query = new TagQuery();

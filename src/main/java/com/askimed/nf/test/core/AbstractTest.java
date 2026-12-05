@@ -3,6 +3,7 @@ package com.askimed.nf.test.core;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 import java.util.Vector;
 
 import com.askimed.nf.test.util.HashUtil;
@@ -112,7 +113,7 @@ public abstract class AbstractTest implements ITest {
 		outputDir = constructDirectory(launchDir, DIRECTORY_OUTPUT);
 		workDir = constructDirectory(launchDir, DIRECTORY_WORK);
 
-		mockFile = new File( ".nf-test-" + getHash() + ".nf");
+		mockFile = new File(".nf-test-" + getHash() + "-" + UUID.randomUUID() + ".nf");
 		mockFile.deleteOnExit();
 	}
 
