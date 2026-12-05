@@ -64,9 +64,13 @@ public class Config {
 	}
 
 	public void snapshotDir(String snapshotDir) {
+		if (snapshotDir == null) {
+			this.snapshotDir = null;
+			return;
+		}
 		Path path = Path.of(snapshotDir).normalize();
 		if (path.isAbsolute() || path.startsWith("..")) {
-			throw new IllegalArgumentException("snapshotDir must be relative to the test directory");
+			throw new IllegalArgumentException("snapshotDir must be relative to each test file's directory");
 		}
 		this.snapshotDir = path.toString();
 	}
