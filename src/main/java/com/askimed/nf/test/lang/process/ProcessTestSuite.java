@@ -58,6 +58,14 @@ public class ProcessTestSuite extends AbstractTestSuite {
 		return process;
 	}
 
+	String getProcessInvocationName() {
+		if (process == null) {
+			return null;
+		}
+		String[] names = process.trim().split("\\s+as\\s+", 2);
+		return names[names.length - 1];
+	}
+
 	/**
 	 * Set a list of topics channel names to be checked for in the test suite. Alias of {@link #setTopics(String...)}.
 	 * @param topics A list of topics channel names to be checked for in the test suite.

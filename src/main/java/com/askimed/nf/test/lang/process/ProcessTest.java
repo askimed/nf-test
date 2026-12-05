@@ -83,7 +83,7 @@ public class ProcessTest extends AbstractTest {
 		this.topics = parent.getTopics();
 		this.autoSort = parent.isAutoSort();
 		context = new ProcessContext(this);
-		context.setName(parent.getProcess());
+		context.setName(parent.getProcessInvocationName());
 	}
 
 	/**
@@ -307,7 +307,8 @@ public class ProcessTest extends AbstractTest {
 		}
 
 		Map<Object, Object> binding = new HashMap<Object, Object>();
-		binding.put("process", parent.getProcess());
+		binding.put("processInclude", parent.getProcess());
+		binding.put("process", parent.getProcessInvocationName());
 		binding.put("script", script);
 		binding.put("dependencies", context.getDependencies());
 		binding.put("topics", topics);
