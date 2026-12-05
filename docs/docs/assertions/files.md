@@ -1,5 +1,13 @@
 # Files
 
+In an nf-test assertion, `file(filename)` returns a `java.io.File` and
+`path(filename)` returns a `java.nio.file.Path`. Use `path(filename).fileName`
+to get the last path component, or `file(filename).name` to get it as a string.
+
+Inside a Nextflow code block, such as the script in `when { process { ... } }`,
+Nextflow provides its own `file()` function. Its arguments and path extensions
+are available only to code running in Nextflow.
+
 ## md5 Checksum
 
 nf-test extends `path` by a `md5` property that can be used to compare the file content with an expected checksum:
