@@ -38,13 +38,15 @@ The debug parameter prints out debugging messages and all available output chann
 
 ### Inspecting files after a failure
 
-nf-test retains task outputs under the test working directory after a failed
-assertion. With the default `workDir`, the task files are under
-`.nf-test/tests/<test-id>/work/`. Use the test ID printed on the failing test
-line to locate the files. For example, use
-`find .nf-test/tests -name made.txt` to locate an output called `made.txt`.
+On a snapshot mismatch, nf-test writes the actual snapshot to a
+`snapshot-*.actual.json` file in the test working directory and leaves the
+expected snapshot in place. Compare the two files with your preferred diff tool.
+The printed test ID is the prefix of the working directory name. For example,
+if the failing test shows `[3b67aadf]`, find its actual snapshots with
+`find .nf-test/tests/3b67aadf* -name 'snapshot-*.actual.json'`.
 
-Set [`workDir`](../configuration.md) to keep test working directories elsewhere.
+Task outputs are under `work/` in the same directory. Set
+[`workDir`](../configuration.md) to keep test working directories elsewhere.
 
 ### Output Reports
 
