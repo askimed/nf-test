@@ -1,6 +1,9 @@
 package com.askimed.nf.test.lang;
 
 import java.io.File;
+import java.io.Reader;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
 
 import com.askimed.nf.test.core.Environment;
 import org.codehaus.groovy.control.CompilerConfiguration;
@@ -102,7 +105,13 @@ public class TestSuiteBuilder {
 		compilerConfiguration.addCompilationCustomizers(customizer);
 
 		GroovyShell shell = new GroovyShell(classLoader, compilerConfiguration);
-		Object object = shell.evaluate(script);
+		Object object;
+		// Keep the script basename out of the Groovy class namespace. Otherwise
+		// a parameter with the same name as the source file is seen as a class.
+		try (Reader source = Files.newBufferedReader(script.toPath(),
+				Charset.forName(compilerConfiguration.getSourceEncoding()))) {
+			object = shell.evaluate(source, "NfTestScript_" + script.getName());
+		}
 
 		if (!(object instanceof ITestSuite)) {
 			throw new Exception("Not a valid TestSuite object.");
