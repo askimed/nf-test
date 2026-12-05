@@ -99,7 +99,7 @@ Use `matchScoped` if different tests in a file need to reuse the same snapshot I
 assert snapshot(process.out.reads).matchScoped("reads")
 ```
 
-Existing snapshots recorded with `match("reads")` keep their original keys. Switching that assertion to `matchScoped` creates a new reference snapshot on the next local test run.
+Existing snapshots recorded with `match("reads")` keep their original keys. Switching that assertion to `matchScoped` creates a new reference snapshot on the next local test run. The original key stays in the snapshot file until you remove it or run `--clean-snapshot` with the complete, passing test suite.
 
 The next example creates a snapshot of two files and saves it under "files".
 

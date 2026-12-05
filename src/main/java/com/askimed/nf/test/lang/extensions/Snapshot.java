@@ -31,6 +31,9 @@ public class Snapshot {
 
 	/** Match a named snapshot scoped to the current test name. */
 	public boolean matchScoped(String id) throws IOException {
+		if (id == null || id.isBlank()) {
+			throw new IllegalArgumentException("Scoped snapshot ID must not be blank");
+		}
 		return match(JsonOutput.toJson(new String[] { test.getName(), id }));
 	}
 
