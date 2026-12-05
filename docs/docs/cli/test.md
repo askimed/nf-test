@@ -36,6 +36,16 @@ Stops execution after the first test failure.
 
 The debug parameter prints out debugging messages and all available output channels which can be accessed in the `then` clause.
 
+### Inspecting files after a failure
+
+nf-test retains task outputs under the test working directory after a failed
+assertion. With the default `workDir`, the task files are under
+`.nf-test/tests/<test-id>/work/`. Use the test ID printed on the failing test
+line to locate the files. For example, use
+`find .nf-test/tests -name made.txt` to locate an output called `made.txt`.
+
+Set [`workDir`](../configuration.md) to keep test working directories elsewhere.
+
 ### Output Reports
 
 #### `--tap <filename>`
