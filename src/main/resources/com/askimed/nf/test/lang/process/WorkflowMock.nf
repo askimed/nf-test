@@ -7,7 +7,7 @@ include { ${dependency.name} ${dependency.hasAlias() ? " as " + dependency.alias
 <% } %>
 
 // include test process
-include { ${process} } from '${script}'
+include { ${processInclude} } from '${script}'
 
 workflow {
 

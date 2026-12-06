@@ -19,6 +19,8 @@ nextflow_process {
 
 >:bulb: Script paths that start with `./` or `../` are considered relative paths. These paths are resolved based on the location of the test script. Relative paths are beneficial when you want to reference files or directories located within the same directory as your test script or in a parent directory. These paths provide a convenient way to access files without specifying the entire path.
 
+To test a process under an alias, use `process "PROCESS_NAME as ALIAS"`. For example, `process "ALIGN as TEST_ALIGN"` lets you configure the process in Nextflow with `withName: TEST_ALIGN`.
+
 ## Assertions
 
 The `process` object can be used in asserts to check its status or error messages.
