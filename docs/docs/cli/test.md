@@ -36,6 +36,18 @@ Stops execution after the first test failure.
 
 The debug parameter prints out debugging messages and all available output channels which can be accessed in the `then` clause.
 
+### Inspecting files after a failure
+
+On a snapshot mismatch, nf-test writes the actual snapshot to a
+`snapshot-*.actual.json` file in the test working directory and leaves the
+expected snapshot in place. Compare the two files with your preferred diff tool.
+The printed test ID is the prefix of the working directory name. For example,
+if the failing test shows `[3b67aadf]`, find its actual snapshots with
+`find .nf-test/tests/3b67aadf* -name 'snapshot-*.actual.json'`.
+
+Task outputs are under `work/` in the same directory. Set
+[`workDir`](../configuration.md) to keep test working directories elsewhere.
+
 ### Output Reports
 
 #### `--tap <filename>`

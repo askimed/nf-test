@@ -6,6 +6,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collections;
+
+import groovy.json.JsonOutput;
 
 public class Snapshot {
 
@@ -52,9 +57,10 @@ public class Snapshot {
 			return true;
 		}
 
+		SnapshotFileItem actualSnapshot = new SnapshotFileItem(actual);
 		try {
 			// compare actual snapshot with expected
-			boolean match = new SnapshotFileItem(actual).equals(expected);
+			boolean match = actualSnapshot.equals(expected);
 			log.debug("Snapshots '{}' match.", id);
 			return match;
 		} catch (Exception e) {
@@ -66,10 +72,22 @@ public class Snapshot {
 				return true;
 			} else {
 				log.debug("Snapshots '{}' do not match.", id);
+				try {
+					saveActualSnapshot(id, actualSnapshot);
+				} catch (IOException | RuntimeException error) {
+					e.addSuppressed(error);
+				}
 				throw e;
 			}
 		}
 
+	}
+
+	private void saveActualSnapshot(String id, SnapshotFileItem actualSnapshot) throws IOException {
+		String json = SnapshotFile.createJsonGenerator().toJson(Collections.singletonMap(id, actualSnapshot));
+		Path output = Files.createTempFile(test.getLaunchDir().toPath(), "snapshot-", ".actual.json");
+		Files.writeString(output, JsonOutput.prettyPrint(json) + "\n");
+		log.info("Actual snapshot '{}' written to {}", id, output);
 	}
 
 	public void view() {
