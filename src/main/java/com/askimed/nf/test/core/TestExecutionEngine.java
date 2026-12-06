@@ -38,6 +38,8 @@ public class TestExecutionEngine {
 
 	private boolean updateSnapshot = false;
 
+	private String updateSnapshotName;
+
 	private boolean ciMode = false;
 
 	private boolean cleanSnapshot = false;
@@ -77,6 +79,15 @@ public class TestExecutionEngine {
 			System.out.println("Warning: every snapshot that fails during this test run is re-recorded.");
 		}
 		this.updateSnapshot = updateSnapshot;
+		this.updateSnapshotName = null;
+	}
+
+	public void setUpdateSnapshotName(String updateSnapshotName) {
+		if (updateSnapshotName == null || updateSnapshotName.isBlank()) {
+			throw new IllegalArgumentException("A snapshot name is required for a selective update.");
+		}
+		this.updateSnapshot = true;
+		this.updateSnapshotName = updateSnapshotName;
 	}
 
 	public void setCIMode(boolean ciMode) {
@@ -165,6 +176,7 @@ public class TestExecutionEngine {
 				TestExecutionResult result = new TestExecutionResult(test);
 				test.setWithTrace(withTrace);
 				test.setUpdateSnapshot(updateSnapshot);
+				test.setUpdateSnapshotName(updateSnapshotName);
 				test.setCIMode(ciMode);
 				try {
 
