@@ -109,6 +109,32 @@ assert function.result == 27
 assert function.stdout.contains("Hello World") == 3
 ```
 
+### Functions that return closures
+
+nf-test saves the result of a function test as JSON so assertions can read
+`function.result`. A Groovy closure cannot be passed to the assertion as a
+callable value. JSON conversion can invoke the closure without its arguments.
+
+To test a returned closure, call it inside a small Nextflow workflow and assert
+the resulting output in a [workflow test](nextflow_workflow.md). For example:
+
+```groovy
+def make_multiplier(factor) {
+    return { value -> value * factor }
+}
+
+workflow CHECK_MULTIPLIER {
+    main:
+    values = channel.of(4).map(make_multiplier(3))
+
+    emit:
+    values
+}
+```
+
+In the workflow test's `then` block, check `workflow.success` and
+`workflow.out.values == [12]`.
+
 ## Example
 
 ### Nextflow script
