@@ -1,9 +1,18 @@
 package com.askimed.nf.test.commands.generate;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
+import org.codehaus.groovy.ast.ClassNode;
+import org.codehaus.groovy.ast.MethodNode;
+import org.codehaus.groovy.control.SourceUnit;
 
 import com.askimed.nf.test.nextflow.NextflowScript;
 import com.askimed.nf.test.util.AnsiColors;
@@ -20,15 +29,22 @@ public class FunctionTestGenerator implements ITestGenerator {
 
 		System.out.println("Load source file '" + source.getAbsolutePath() + "'");
 
-		NextflowScript script = new NextflowScript(source);
-		script.load();
+		boolean librarySource = source.getName().endsWith(".groovy")
+				&& source.toPath().toAbsolutePath().normalize().startsWith(Path.of("lib").toAbsolutePath());
+		List<String> functions;
+		if (librarySource) {
+			functions = getLibraryFunctions(source);
+		} else {
+			NextflowScript script = new NextflowScript(source);
+			script.load();
+			functions = script.getFunctions();
+		}
 
-		if (script.getFunctions().isEmpty()) {
+		if (functions.isEmpty()) {
 			System.out.println(AnsiColors.yellow("Skipped. No function definition found."));
 			return 0;
-		} else {
-			System.out.println("Found " + script.getFunctions().size() + " functions: " + script.getFunctions());
 		}
+		System.out.println("Found " + functions.size() + " functions: " + functions);
 
 		if (target.exists()) {
 			System.out.println(
@@ -38,8 +54,8 @@ public class FunctionTestGenerator implements ITestGenerator {
 
 		Map<Object, Object> binding = new HashMap<Object, Object>();
 		binding.put("name", source.getName());
-		binding.put("script", source.getPath());
-		binding.put("functions", script.getFunctions());
+		binding.put("script", librarySource ? null : source.getPath());
+		binding.put("functions", functions);
 
 		URL templateUrl = FunctionTestGenerator.class.getResource(TEMPLATE);
 		SimpleTemplateEngine engine = new SimpleTemplateEngine();
@@ -54,6 +70,26 @@ public class FunctionTestGenerator implements ITestGenerator {
 
 		return 1;
 
+	}
+
+	private List<String> getLibraryFunctions(File source) throws IOException {
+		Set<String> functions = new LinkedHashSet<>();
+		SourceUnit unit = SourceUnit.create(source.getPath(), FileUtil.readFileAsString(source));
+		unit.parse();
+		unit.completePhase();
+		unit.nextPhase();
+		unit.convert();
+		for (ClassNode type : unit.getAST().getClasses()) {
+			if (type.isScript()) {
+				continue;
+			}
+			for (MethodNode method : type.getMethods()) {
+				if (method.isPublic() && method.isStatic() && method.getDeclaringClass() == type) {
+					functions.add(type.getName() + "." + method.getName());
+				}
+			}
+		}
+		return List.copyOf(functions);
 	}
 
 }

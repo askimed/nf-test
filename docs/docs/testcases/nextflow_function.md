@@ -90,7 +90,7 @@ nextflow_function {
 }
 ```
 
-Note: the `generate function` command works only with Nextflow functions.
+Use `nf-test generate function lib/Utils.groovy` to generate a test for each public static method in the library file.
 
 ## Assertions
 
