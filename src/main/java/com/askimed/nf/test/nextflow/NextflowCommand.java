@@ -6,6 +6,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Vector;
@@ -16,6 +17,7 @@ import com.askimed.nf.test.util.BinaryFinder;
 import com.askimed.nf.test.util.Command;
 
 import groovy.json.JsonOutput;
+import groovy.yaml.YamlSlurper;
 
 public class NextflowCommand {
 
@@ -170,7 +172,8 @@ public class NextflowCommand {
 			paramsFile.deleteOnExit();
 		}
 
-		writeParamsJson(params, paramsFile);
+		List<String> extraOptions = parseOptions(options);
+		writeParamsJson(mergeParamsFile(extraOptions), paramsFile);
 
 		List<String> args = new Vector<String>();
 		if (!verbose) {
@@ -203,7 +206,7 @@ public class NextflowCommand {
 			args.add(workDir.getAbsolutePath());
 		}
 
-		args.addAll(parseOptions(options));
+		args.addAll(extraOptions);
 
 		Command nextflow = new Command(binary);
 		if (launchDir != null) {
@@ -337,6 +340,56 @@ public class NextflowCommand {
 	}
 
 
+
+	Map<String, Object> mergeParamsFile(List<String> extraOptions) throws IOException {
+		File suppliedFile = null;
+		for (int i = 0; i < extraOptions.size(); i++) {
+			String option = extraOptions.get(i);
+			if (!option.equals("-params-file") && !option.startsWith("-params-file=")) {
+				continue;
+			}
+			if (suppliedFile != null) {
+				throw new IOException("Specify at most one additional -params-file.");
+			}
+			extraOptions.remove(i);
+			String path;
+			if (option.equals("-params-file")) {
+				if (i == extraOptions.size() || extraOptions.get(i).startsWith("-")) {
+					throw new IOException("-params-file needs a file path.");
+				}
+				path = extraOptions.remove(i);
+			} else {
+				path = option.substring("-params-file=".length());
+			}
+			if (path.isEmpty()) {
+				throw new IOException("-params-file needs a file path.");
+			}
+			suppliedFile = new File(path);
+			if (!suppliedFile.isAbsolute() && launchDir != null) {
+				suppliedFile = new File(launchDir, path);
+			}
+			i--;
+		}
+		if (suppliedFile == null) {
+			return params;
+		}
+
+		Object content = new YamlSlurper().parse(suppliedFile);
+		if (!(content instanceof Map<?, ?> suppliedParams)) {
+			throw new IOException("Expected a parameter mapping in " + suppliedFile);
+		}
+		Map<String, Object> merged = new LinkedHashMap<>();
+		for (Map.Entry<?, ?> entry : suppliedParams.entrySet()) {
+			if (!(entry.getKey() instanceof String key)) {
+				throw new IOException("Expected a string parameter name in " + suppliedFile);
+			}
+			merged.put(key, entry.getValue());
+		}
+		if (params != null) {
+			merged.putAll(params);
+		}
+		return merged;
+	}
 
 	protected void writeParamsJson(Map<String, Object> params, File paramsFile) throws IOException {
 
