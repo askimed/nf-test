@@ -69,7 +69,7 @@ public class TestFile implements  IMetaFile {
 
     private void parseDependencies(String script) throws IOException {
 
-        String regex = "(?i)script\\s+\"(.+)\"";
+        String regex = "(?i)\\bscript[\\t ]+(?:\"([^\"\\r\\n]+)\"|'([^'\\r\\n]+)')";
 
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(script);
@@ -81,7 +81,7 @@ public class TestFile implements  IMetaFile {
 
 
         while (matcher.find()) {
-            String dependency = matcher.group(1).trim();
+            String dependency = (matcher.group(1) != null ? matcher.group(1) : matcher.group(2)).trim();
             Path path = null;
             if (dependency.startsWith("./") || dependency.startsWith("../")) {
                 path = Paths.get(file.getAbsoluteFile().getParentFile().getAbsolutePath()).resolve(dependency);
