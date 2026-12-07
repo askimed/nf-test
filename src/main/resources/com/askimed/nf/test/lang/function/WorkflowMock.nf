@@ -21,6 +21,9 @@ workflow {
     <% } else { %>
     def functionResult = ${function}.invoke_a(input.toArray())
     <% } %>
+    if (functionResult instanceof groovyx.gpars.dataflow.DataflowReadChannel) {
+        throw new IllegalArgumentException("Function tests cannot serialize a Nextflow channel or dataflow value. Emit the result from a workflow and use a workflow test.")
+    }
     if (functionResult != null) {
         new File("\${params.nf_test_output}/function.json").text = jsonOutput.toJson(functionResult)
     }
