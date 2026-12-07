@@ -45,6 +45,7 @@ nav:
           - Function Testing: docs/testcases/nextflow_function.md
           - Params Dictionary: docs/testcases/params.md
           - Setup Method: docs/testcases/setup.md
+          - Cleanup: docs/testcases/cleanup.md
           - Global Variables: docs/testcases/global_variables.md
       - Running Tests: docs/running-tests.md
       - Writing Assertions:
