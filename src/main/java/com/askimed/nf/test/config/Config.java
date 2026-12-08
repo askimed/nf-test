@@ -1,6 +1,7 @@
 package com.askimed.nf.test.config;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.*;
 
 import com.askimed.nf.test.App;
@@ -27,6 +28,8 @@ public class Config {
 	private String workDir = ".nf-test";
 
 	private String testsDir = "tests";
+
+	private String snapshotDir;
 
 	private String libDir = "tests/lib";
 
@@ -58,6 +61,22 @@ public class Config {
 
 	public String getTestsDir() {
 		return testsDir;
+	}
+
+	public void snapshotDir(String snapshotDir) {
+		if (snapshotDir == null) {
+			this.snapshotDir = null;
+			return;
+		}
+		Path path = Path.of(snapshotDir).normalize();
+		if (path.isAbsolute() || path.startsWith("..")) {
+			throw new IllegalArgumentException("snapshotDir must be relative to each test file's directory");
+		}
+		this.snapshotDir = path.toString();
+	}
+
+	public String getSnapshotDir() {
+		return snapshotDir;
 	}
 
 	public void workDir(String workDir) {

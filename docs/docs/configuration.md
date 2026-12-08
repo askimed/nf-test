@@ -15,6 +15,7 @@ The `nf-test.config` file is a configuration file used to customize settings and
 | `autoSort`   | Enable or disable sorted channels by default when running tests.                                                                                                   | `true`                    |
 | `options`    | Custom Nextflow command-line options to be applied when running tests. For example `"-dump-channels -stub-run"`                                                    |                           |
 | `ignore`     | List of filenames or patterns that should be ignored when building the dependency graph. For example: `ignore 'folder/**/*.nf', 'modules/module.nf'`               | ``                        |
+| `snapshotDir` | Directory for snapshots, relative to the directory containing each test file. See [Snapshots](assertions/snapshots.md#snapshot-location). | Same directory as the test file |
 | `triggers`   | List of filenames or patterns that should be trigger a full test run. For example: `triggers 'nextflow.config', 'test-data/**/*'`                                  | ``                        |
 | `requires`   | Can be used to specify the minimum required version of nf-test. Requires nf-test > 0.9.0                                                                           | ``                        |
 

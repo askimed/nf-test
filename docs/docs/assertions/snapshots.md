@@ -6,6 +6,18 @@ Snapshots are a very useful tool whenever you want to make sure your output chan
 A typical snapshot test case takes a snapshot of the output channels or any other object, then compares it to a reference snapshot file stored alongside the test (`*.nf.test.snap`). The test will fail, if the two snapshots do not match: either the change is unexpected, or the reference snapshot needs to be updated to the new output of a process, workflow, pipeline or function.
 
 
+## Snapshot location
+
+Set `snapshotDir` in `nf-test.config` to store snapshots in a subdirectory of each test file's directory.
+
+```groovy
+config {
+    snapshotDir "snapshots"
+}
+```
+
+With this setting, `tests/example.nf.test` uses `tests/snapshots/example.nf.test.snap`. Move any existing reference snapshots to their new locations before running tests with the setting enabled.
+
 ## Using Snapshots
 
 The `snapshot` keyword creates a snapshot of the object and its `match` method can then be used to check if its contains the expected data from the snap file. The following example shows how to create a snapshot of a workflow channel:

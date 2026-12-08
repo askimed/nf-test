@@ -240,6 +240,11 @@ public abstract class AbstractTestSuite implements ITestSuite {
 	}
 
 	@Override
+	public String getSnapshotDir() {
+		return config == null ? null : config.getSnapshotDir();
+	}
+
+	@Override
 	public boolean hasSnapshotLoaded() {
 		return (snapshotFile != null);
 	}
