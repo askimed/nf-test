@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import com.askimed.nf.test.App;
 import com.askimed.nf.test.lang.extensions.util.SnapshotDiffUtil;
@@ -11,6 +12,7 @@ import com.askimed.nf.test.lang.extensions.util.SnapshotDiffUtil;
 import com.askimed.nf.test.nextflow.NextflowCommand;
 import groovy.json.JsonGenerator;
 import groovy.json.JsonOutput;
+import groovy.json.JsonSlurper;
 
 public class SnapshotFileItem {
 
@@ -58,10 +60,15 @@ public class SnapshotFileItem {
 
 		SnapshotFileItem snapshotItem = (SnapshotFileItem) object;
 
-		// At the moment it is easier to compare json output (since md5 hash and
-		// filenames)
+		// Preserve the snapshot serialization of paths and custom objects.
+		String actualJson = toString();
+		String expectedJson = snapshotItem.toString();
+		if (actualJson.equals(expectedJson)) {
+			return true;
+		}
 
-		if (toString().equals(snapshotItem.toString())) {
+		JsonSlurper parser = new JsonSlurper();
+		if (Objects.equals(parser.parseText(actualJson), parser.parseText(expectedJson))) {
 			return true;
 		}
 		
