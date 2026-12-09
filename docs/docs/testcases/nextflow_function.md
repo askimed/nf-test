@@ -96,6 +96,10 @@ Note: the `generate function` command works only with Nextflow functions.
 
 The `function` object can be used in asserts to check its status, result value or error messages.
 
+When a function returns a channel, `function.result` is a list of the
+values emitted by that channel, in emission order. An empty channel
+produces an empty list.
+
 
 ```groovy
 // function status
