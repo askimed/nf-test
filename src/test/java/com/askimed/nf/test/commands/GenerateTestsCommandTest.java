@@ -8,9 +8,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.askimed.nf.test.App;
 import com.askimed.nf.test.core.ITestSuite;
@@ -53,6 +55,30 @@ public class GenerateTestsCommandTest {
 		ITestSuite testSuite = TestSuiteBuilder.parse(testFile);
 		assertEquals(1, testSuite.getTests().size());
 		assertTrue(testSuite instanceof PipelineTestSuite);
+	}
+
+	@Test
+	public void testGenerateProcessToOutputDirectory(@TempDir Path output) throws Throwable {
+		App app = new App();
+		int exitCode = app.run(new String[] { "generate", "process", "--output-dir", output.toString(),
+				"test-data/process/default/test_process.nf" });
+		assertEquals(0, exitCode);
+		ITestSuite suite = TestSuiteBuilder.parse(output.resolve("test_process.nf.test").toFile());
+		assertTrue(suite instanceof ProcessTestSuite);
+		assertEquals(1, suite.getTests().size());
+	}
+
+	@Test
+	public void testRejectCollidingInputNames(@TempDir Path output) throws IOException {
+		Path left = Files.createDirectory(output.resolve("left"));
+		Path right = Files.createDirectory(output.resolve("right"));
+		Path first = Files.writeString(left.resolve("main.nf"), "workflow {}\n");
+		Path second = Files.writeString(right.resolve("main.nf"), "workflow {}\n");
+		App app = new App();
+		int exitCode = app.run(new String[] { "generate", "pipeline", "--output-dir", output.toString(),
+				first.toString(), second.toString() });
+		assertEquals(1, exitCode);
+		assertFalse(Files.exists(output.resolve("main.nf.test")));
 	}
 
 	@Test
