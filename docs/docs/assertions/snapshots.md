@@ -26,6 +26,8 @@ Or a specific check on a file:
 assert snapshot(path(process.out.get(0))).match()
 ```
 
+Relative strings are stored as text. Use `path(...)` when a relative filename should be recorded by checksum. Existing absolute output paths from Nextflow channels are still recorded by checksum.
+
 Even the result of a function can be used:
 
 ```Groovy
