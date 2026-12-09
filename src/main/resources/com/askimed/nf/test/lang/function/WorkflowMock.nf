@@ -21,8 +21,19 @@ workflow {
     <% } else { %>
     def functionResult = ${function}.invoke_a(input.toArray())
     <% } %>
-    if (functionResult != null) {
-        new File("\${params.nf_test_output}/function.json").text = jsonOutput.toJson(functionResult)
+    def resultFile = new File("\${params.nf_test_output}/function.json")
+    // Typed channels wrap GPars channels on newer Nextflow versions.
+    def resultType = functionResult?.getClass()?.getName()
+    if (functionResult instanceof groovyx.gpars.dataflow.DataflowReadChannel ||
+        functionResult instanceof groovyx.gpars.dataflow.DataflowBroadcast ||
+        resultType == 'nextflow.dataflow.ChannelImpl' || resultType == 'nextflow.dataflow.ValueImpl') {
+        def values = []
+        functionResult.subscribe(
+            onNext: { value -> values.add(value) },
+            onComplete: { resultFile.text = jsonOutput.toJson(values) }
+        )
+    } else if (functionResult != null) {
+        resultFile.text = jsonOutput.toJson(functionResult)
     }
 
     workflow.onComplete = {

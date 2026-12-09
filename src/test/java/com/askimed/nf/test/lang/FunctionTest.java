@@ -56,6 +56,13 @@ public class FunctionTest {
 	}
 
 	@Test
+	public void testFunctionsReturningChannels() throws Exception {
+		App app = new App();
+		int exitCode = app.run(new String[] { "test", "test-data/function/channels/functions.nf.test" });
+		assertEquals(0, exitCode);
+	}
+
+	@Test
 	public void testGroovyScript() throws Exception {
 
 		App app = new App();

@@ -1,0 +1,28 @@
+{
+    "Mapped channel": {
+        "content": [
+            [
+                2,
+                4,
+                6
+            ]
+        ],
+        "timestamp": "2026-12-01T16:12:33.55551388",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "Value channel": {
+        "content": [
+            [
+                1
+            ]
+        ],
+        "timestamp": "2026-12-01T16:12:31.523734837",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    }
+}
