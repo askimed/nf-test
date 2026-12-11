@@ -28,6 +28,8 @@ public class SnapshotFile {
 
 	private Set<String> activeSnapshots = new HashSet<String>();
 
+	private Set<String> sharedSnapshots = new HashSet<String>();
+
 	private Set<String> createdSnapshots = new HashSet<String>();
 
 	private Set<String> updatedSnapshots = new HashSet<String>();
@@ -102,6 +104,10 @@ public class SnapshotFile {
 
 	public Set<String> getActiveSnapshots() {
 		return activeSnapshots;
+	}
+
+	Set<String> getSharedSnapshots() {
+		return sharedSnapshots;
 	}
 
 	public Set<String> getObsoleteSnapshots() {
