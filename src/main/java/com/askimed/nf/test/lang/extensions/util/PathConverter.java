@@ -32,8 +32,11 @@ public class PathConverter implements Converter {
 				throw new RuntimeException("Path " + path.toString() + " not found.");
 			}
 		} else {
-			path = new File(value.toString()).toPath();
-
+			String filename = value.toString();
+			if (filename.isEmpty()) {
+				return value;
+			}
+			path = new File(filename).toPath();
 		}
 
 		if (path.toFile().exists()) {
