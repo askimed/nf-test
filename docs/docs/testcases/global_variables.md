@@ -1,6 +1,6 @@
 # Global Variables
 
-The following variables are available and can be used in `setup`, `when`, `then` and `cleanup` closures.
+The following variables are available and can be used in `setup`, `when`, `then` and [`cleanup`](cleanup.md) closures.
 
 |Name|Description| Example |
 |---|---|---|
